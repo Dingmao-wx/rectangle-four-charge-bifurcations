@@ -1,0 +1,217 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=27mm,top=26mm,bottom=26mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amsthm,newtxtext,newtxmath,microtype}
+\usepackage{tikz,booktabs,tabularx,fancyhdr,url}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\pdfinfo{/Title (Equilibria of four equal charges at the corners of a rectangle)}
+\definecolor{ink}{HTML}{153958}
+\definecolor{teal}{HTML}{006B69}
+\definecolor{rust}{HTML}{AF4627}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink} Coulomb equilibria in a rectangle}
+\fancyhead[R]{\small\sffamily\color{teal}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{3pt}
+\linespread{1.10}
+\renewcommand{\arraystretch}{1.12}
+\newcommand{\heading}[2]{\par\medskip\noindent{\large\bfseries\color{ink}#1\quad #2}\par\nobreak\smallskip\noindent\ignorespaces}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\panel}[4]{%
+\begin{scope}[xshift=#1cm]
+ \draw[ink!26,thin] (-#2,0)--(#2,0) (0,-1)--(0,1);
+ \draw[ink!65] (-#2,-1) rectangle (#2,1);
+ \foreach \i in {-1,1}{
+   \foreach \j in {-1,1}{
+     \fill[rust] (\i*#2,\j) circle (2.9pt);
+     \node[white,inner sep=0pt,font=\tiny\bfseries] at (\i*#2,\j) {$+$};
+   }
+   \fill[teal] (\i*#3,0) circle (2.3pt);
+ }
+ \fill[teal] (0,0) circle (2.3pt);
+ \node[below=6pt] at (0,-1) {$a=#4$};
+\end{scope}}
+\begin{document}
+\thispagestyle{empty}
+\noindent{\small\sffamily\bfseries\color{teal} MATHEMATICAL NOTE}\par
+\vspace{3mm}
+\noindent{\fontsize{24}{26}\selectfont\bfseries\color{ink}
+Equilibria of four equal charges\\at the corners of a rectangle\par}
+\vspace{4mm}
+\noindent\textbf{Abstract.}
+Four equal positive charges at the vertices of a rectangle have five finite
+Coulomb equilibria when the aspect ratio is less than $\sqrt2$ and three
+otherwise. The two equilibria on the shorter axis meet the center at the
+threshold. To exclude equilibria off the axes, we compare the distances
+to the two nearest sides and bound the derivative of one column's field.
+The classification and a two-sided estimate for the merging pair are
+verified in Lean~4.
+
+\heading{1}{The zero set}
+Let $a\ge1$ and $S_a=\{(\pm a,\pm1,0)\}$ with independent signs.
+The potential and field on $\mathbb R^3\setminus S_a$ are
+\[
+ V_a(p)=\sum_{v\in S_a}\frac{1}{\|p-v\|},\qquad
+ E_a(p)=-\nabla V_a(p)=\sum_{v\in S_a}\frac{p-v}{\|p-v\|^3}.
+\]
+For positive half-lengths $A,B$ write
+\begin{equation}
+ P_{A,B}(q)=(A^2-q)^2(2A^2+2q+3B^2)-B^6 .
+ \label{eq:P}
+\end{equation}
+When $B^2<2A^2$, let $s(A,B)$ denote the unique $s\in(0,A)$ satisfying
+$P_{A,B}(s^2)=0$. Existence and uniqueness are proved below.
+
+\medskip
+\noindent\textbf{Theorem.}
+\textit{The zero set of $E_a$ consists of the origin and
+$(\pm s(a,1),0,0)$ for every $a\ge1$, together with the two points
+$(0,\pm s(1,a),0)$ precisely when $a<\sqrt2$.
+The only change in cardinality occurs at $a=\sqrt2$, where the count is
+already three.}
+\begin{center}
+\begin{tikzpicture}[scale=1.11]
+  \panel{0}{1.2}{1.04291}{6/5}
+  \foreach \j in {-1,1}{\fill[teal] (0,\j*0.58956) circle (2.3pt);}
+  \panel{4.35}{1.41421}{1.29985}{\sqrt2}
+  \panel{9.2}{1.75}{1.67390}{7/4}
+\end{tikzpicture}\par
+{\small\color{ink}Figure 1. The charges (red) and field zeros (teal) in the plane $z=0$.
+Coordinates are rounded for display.}
+\end{center}
+
+\noindent Bilogliadov obtained the square case in his study of regular polygons
+\cite[Example 3.3]{bil}. General results on counting and finiteness
+\cite{gns,efo,eps} give context for the question. Here the rectangular
+symmetry permits an exact count even at the transition.
+The proof uses no genericity hypothesis.
+\newpage
+\heading{2}{Exclusion away from the symmetry axes}
+The vertical field component is $z\sum_{v\in S_a}\|p-v\|^{-3}$, so every
+zero lies in $z=0$. For $x\ge a$ the left column contributes a strictly
+positive horizontal component and the right column a nonnegative one.
+The same argument on each side gives $|x|<a$ and $|y|<1$.
+Reflections preserve the zero set. It remains to exclude $x,y>0$ in
+this open rectangle.
+
+Put $u=a-x$, $U=a+x$, $v=1-y$ and $W=1+y$. All four numbers are
+positive, with $u<U$ and $v<W$. Define
+\[
+ f(t,c)=\frac{t}{(t^2+c^2)^{3/2}}, \qquad
+ g_{v,W}(t)=f(t,v)+f(t,W).
+\]
+The two planar components of $E_a$ are
+\[
+ E_x=g_{v,W}(U)-g_{v,W}(u),\qquad
+ E_y=g_{u,U}(W)-g_{u,U}(v).
+\]
+
+\noindent\textbf{Column comparison.}
+\textit{If $0<v\le u<U$, then $g_{v,W}(U)<g_{v,W}(u)$ for every $W$.}
+
+\begin{proof}
+For $t\ge u$ we have
+\[
+ \partial_t f(t,c)=\frac{c^2-2t^2}{(t^2+c^2)^2\sqrt{t^2+c^2}}.
+\]
+At $c=v$ the numerator is at most $-t^2$ and the denominator at
+most $8t^5$, so $\partial_t f(t,v)\le-1/(8t^3)$.
+For any $c$ the identity
+\[
+ (t^2+c^2)^2-12t^2(c^2-2t^2)=(c^2-5t^2)^2
+\]
+gives $\partial_t f(t,c)\le 1/(12t^2\sqrt{t^2+c^2})\le1/(12t^3)$.
+Thus $g'_{v,W}(t)\le-1/(24t^3)<0$ throughout the interval.
+\end{proof}
+
+If $v\le u$, the comparison gives $E_x<0$. If $u\le v$, exchange
+the coordinate roles to obtain $E_y<0$. This covers the tie as well.
+
+\heading{3}{One scalar equation for either axis}
+Take $A$ along the chosen axis and $B$ transverse to it.
+At a coordinate $0<s<A$, set $l=A-s$ and $r=A+s$. The transverse
+component cancels, leaving $f(l,B)=f(r,B)$. Both sides are strictly
+positive, so squaring and clearing denominators is reversible. We get
+\begin{align*}
+ 0&=l^2(r^2+B^2)^3-r^2(l^2+B^2)^3\\
+  &=(r^2-l^2)\big[l^2r^2(r^2+l^2+3B^2)-B^6\big]
+   =4As\,P_{A,B}(s^2).
+\end{align*}
+On $0<q<A^2$ the derivative
+$P'_{A,B}(q)=-2(A^2-q)(A^2+3q+3B^2)$ is negative. Moreover,
+\[
+ P_{A,B}(0)=(2A^2-B^2)(A^2+B^2)^2,\qquad P_{A,B}(A^2)=-B^6 .
+\]
+Continuity and strict decrease give exactly one positive solution in
+$(0,A)$ if $B^2<2A^2$, and none otherwise. The center always gives
+zero by symmetry. Applying the criterion to $(A,B)=(a,1)$ and $(1,a)$,
+then reflecting the positive roots, proves the theorem. \hfill$\square$
+\newpage
+\heading{4}{The merging pair}
+For $1\le a<\sqrt2$, set $t=s(1,a)$ and $q=t^2$. The following
+estimate quantifies how the two short-axis zeros meet the center. We have
+\begin{equation}
+ \frac{2}{7}(2-a^2)\ \le\ t^2\ \le\ \frac{9}{5}(2-a^2).
+ \label{eq:collapse}
+\end{equation}
+Indeed, subtract $P_{1,a}(q)=0$ from $P_{1,a}(0)$ to get
+\[
+ (2-a^2)(1+a^2)^2=qD,\qquad
+ D=2+3a^2+(1-q)(3a^2+2q).
+\]
+Here $D\ge5$ since $q<1$, while
+$14-D=6(2-a^2)+q(3a^2-2+2q)\ge0$.
+Using $4\le(1+a^2)^2\le9$ gives \eqref{eq:collapse}.
+In particular the distance to the center goes to zero on the scale
+$\sqrt{2-a^2}$. At equality $P_{1,a}(0)=0$ contributes no additional
+point, since the center has already been counted.
+
+\heading{5}{Formal verification}
+The accompanying Lean development uses real coordinates and the three
+ordinary partial derivatives of the potential. The predicate
+\code{Regular} requires all four squared distances to be positive.
+This explicit condition excludes the sources even under Lean's total
+operations for division and differentiation. The proof differentiates
+the four summands on this domain before using the equations in the plane.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lXl@{}}
+\toprule
+File & Mathematical content & Declarations in \code{Rectangle}\\
+\midrule
+\code{Potential.lean} & Reduction from the Coulomb potential & \code{ZeroField}, \code{planar}\\
+\code{Kernel.lean} & Derivative bounds and column comparison & \code{near\_bound}, \code{far\_bound}, \code{column}\\
+\code{Geometry.lean} & Exclusion and classification for $A,B>0$ & \code{on\_axis}, \code{classify}\\
+\code{Axis.lean} & Equation \eqref{eq:P}, existence and uniqueness & \code{axis\_test}, \code{root\_iff}, \code{Root.unique}\\
+\code{Rectangle.lean} & Estimate \eqref{eq:collapse}, zero sets and cardinalities & \code{collapse}, \code{bifurcation}, \code{count}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\noindent The main theorem quantifies over all real $a\ge1$ and identifies
+the full set of triples in each case. The audit in \code{Audit.lean}
+reports only \code{propext}, \code{Classical.choice} and \code{Quot.sound}
+for the main results. The project pins Lean and mathlib to version 4.19.0.
+
+\begingroup\small
+\renewcommand{\refname}{\large\color{ink}References}
+\begin{thebibliography}{9}
+\bibitem{bil} M. Bilogliadov.
+Equilibria of the field generated by point charges.
+arXiv:1404.7198 (2014).
+\bibitem{gns} A. Gabrielov, D. Novikov and B. Shapiro.
+Mystery of point charges.
+\emph{Proc. London Math. Soc.} (3) \textbf{95} (2007), 443--472.
+\bibitem{efo} H. Edelsbrunner, C. Fillmore and G. Oliveira.
+Counting equilibria of the electrostatic potential.
+\emph{Proc. London Math. Soc.} (3) \textbf{132} (2026), e70163.
+arXiv:2501.05315.
+\bibitem{eps} A. Enciso and D. Peralta-Salas.
+The finiteness conjecture for equilibria of electric fields generated by
+point charges of one sign. arXiv:2609.03965 (2026).
+\end{thebibliography}
+\endgroup
+\end{document}
