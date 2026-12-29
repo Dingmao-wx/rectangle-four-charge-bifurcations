@@ -1,5 +1,5 @@
 name = "rectangle"
-version = "1.0.0"
+version = "2.0.0"
 defaultTargets = ["Rectangle"]
 
 [[require]]
@@ -9,4 +9,4 @@ rev = "c44e0c8ee63ca166450922a373c7409c5d26b00b"
 
 [[lean_lib]]
 name = "Rectangle"
-roots = ["Kernel", "Axis", "Potential", "Geometry", "Rectangle"]
+roots = ["Kernel","Axis","Potential","Geometry","Rectangle","PowerBase","PowerAxis","PowerCompare","PowerPotential","PowerGeometry","PowerCount","PowerLimit","PowerSharp","PowerHess","PowerEnd","PowerPlot"]

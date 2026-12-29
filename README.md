@@ -1,33 +1,51 @@
-# Equilibria of four equal charges at the corners of a rectangle
+# Four equal Riesz sources on a rectangle
 
-[Paper (PDF)](paper/rectangle.pdf) · [LaTeX source](paper/rectangle.tex) · [Lean theorem](lean/Rectangle.lean) · [Verification record](AUDIT.md)
+[Second edition (PDF)](paper/rectangle.pdf) · [LaTeX with the phase diagram](paper/rectangle.tex) · [Main theorem](lean/PowerCount.lean) · [Verification record](AUDIT.md)
 
-For four unit charges at $(\pm a,\pm1,0)$ with $a\ge 1$, the Coulomb field vanishes at exactly five points for $a<\sqrt{2}$ and exactly three for $a\ge\sqrt{2}$. Every zero lies on a coordinate axis in the plane of the charges. The paper gives the unique positive radii implicitly and proves a two-sided bound for the pair that merges at the center.
+Put four equal sources at $(\pm a,\pm 1,0)$ with $a\ge1$ and use the potential $V_p(X)=\sum_v\lVert X-v\rVert^{-p}$ for any real $p>0$. The sources are excluded.
 
-## Check the proof
+| Aspect ratio | Critical points | Count |
+| --- | --- | --- |
+| $1\le a<\sqrt{p+1}$ | Center and one symmetric pair on each planar axis | 5 |
+| $a=\sqrt{p+1}$ | Center with a one-dimensional Hessian kernel and the horizontal pair | 3 |
+| $a>\sqrt{p+1}$ | Center and the horizontal pair | 3 |
 
-Use Lean through elan and run these commands from the repository root. The first run needs network access for the pinned dependencies and their cache.
+There are no off-axis points. Every critical point is a saddle in three dimensions. As $a$ approaches the threshold from below, the positive short-axis coordinate $s$ satisfies
+
+$$
+\lim_{a\uparrow\sqrt{p+1}}\frac{s^2}{p+1-a^2}
+= \frac{3(p+2)}{(p+1)(p+6)}.
+$$
+
+For the Coulomb potential this limit is $9/14$. The original Coulomb modules remain unchanged. The new proof identifies the two zero sets at $p=1$.
+
+## Reproduce the verification
+
+Use elan and run the following commands from the repository root. The first run needs network access for dependencies and their cache. The toolchain and mathlib are pinned to v4.19.0 and the manifest fixes transitive revisions.
 
 ```sh
 cd lean
 lake exe cache get
 lake build
+lake env lean PowerAudit.lean
 lake env lean Audit.lean
 ```
 
-The Lean toolchain and mathlib are pinned to v4.19.0. The manifest locks the transitive dependencies. The audit prints the definitions, statements and axiom dependencies. All declarations below are in the `Rectangle` namespace.
+The first audit covers the general theorem and its relation to the original result. The second checks the original Coulomb version. In the general modules, declarations are in the `Riesz` namespace.
 
-| File | What to check |
+| Source | What is verified |
 | --- | --- |
-| [Potential](lean/Potential.lean) | `ZeroField` uses all three partial derivatives of the potential on the complement of the charges. `planar` derives the two planar equations. |
-| [Kernel](lean/Kernel.lean) | `column` proves the strict comparison by a uniform derivative bound. |
-| [Axis](lean/Axis.lean) | `axis_test`, `root_iff` and `Root.unique` give the exact axial criterion. |
-| [Geometry](lean/Geometry.lean) | `on_axis` and `classify` treat arbitrary positive half-lengths. |
-| [Rectangle](lean/Rectangle.lean) | `bifurcation` identifies the sets and unique radii, `collapse` bounds the short-axis radius, and `count` gives the cardinality. |
+| [PowerPotential](lean/PowerPotential.lean) | The potential, its domain, derivatives along lines, planar reduction and Hessian expansion |
+| [PowerCompare](lean/PowerCompare.lean) and [PowerGeometry](lean/PowerGeometry.lean) | Products of opposite-side distances, reflection and the full critical set for two positive half-lengths |
+| [PowerBase](lean/PowerBase.lean) and [PowerAxis](lean/PowerAxis.lean) | Logarithmic derivative, necessary and sufficient axial criterion, uniqueness and curvature |
+| [PowerCount](lean/PowerCount.lean) | `bifurcation` and `count`, including the equality case |
+| [PowerLimit](lean/PowerLimit.lean) and [PowerSharp](lean/PowerSharp.lean) | `short_root`, `merging`, `asymptotic` and `coulomb_limit` |
+| [PowerHess](lean/PowerHess.lean) and [PowerEnd](lean/PowerEnd.lean) | Diagonal forms, strict descent along the null direction and `coulomb_regression` |
+| [PowerPlot](lean/PowerPlot.lean) | `plot_iff`, the exact equivalence used for Figure 1 |
 
-## Compile the paper
+## Rebuild the paper
 
-From the repository root with a TeX Live installation including newtx and TikZ, run
+From the repository root use a TeX Live installation with newtx, TikZ and PGFPlots.
 
 ```sh
 cd paper
@@ -35,4 +53,4 @@ pdflatex -no-shell-escape -halt-on-error rectangle.tex
 pdflatex -no-shell-escape -halt-on-error rectangle.tex
 ```
 
-The illustrated coordinates are rounded. The proof uses exact real arithmetic throughout.
+The source draws both panels of Figure 1 without external data. The right panel parametrizes the noncentral branches by $0<s<1$ using equation (4). Numerical sampling is confined to the illustration.

@@ -2,216 +2,311 @@
 \usepackage[T1]{fontenc}
 \usepackage[margin=27mm,top=26mm,bottom=26mm,headheight=15pt]{geometry}
 \usepackage{amsmath,amsthm,newtxtext,newtxmath,microtype}
-\usepackage{tikz,booktabs,tabularx,fancyhdr,url}
+\usepackage{tikz,pgfplots,booktabs,tabularx,fancyhdr,url}
+\pgfplotsset{compat=1.18}
 \pdfinfoomitdate=1
 \pdftrailerid{}
 \pdfsuppressptexinfo=15
-\pdfinfo{/Title (Equilibria of four equal charges at the corners of a rectangle)}
+\pdfinfo{/Title (Four equal Riesz sources on a rectangle)}
 \definecolor{ink}{HTML}{153958}
 \definecolor{teal}{HTML}{006B69}
 \definecolor{rust}{HTML}{AF4627}
 \pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\small\sffamily\color{ink} Coulomb equilibria in a rectangle}
+\fancyhead[L]{\small\sffamily\color{ink} Four equal Riesz sources on a rectangle}
 \fancyhead[R]{\small\sffamily\color{teal}\thepage}
 \renewcommand{\headrulewidth}{0.35pt}
 \setlength{\parindent}{1.2em}
 \setlength{\parskip}{3pt}
-\linespread{1.10}
+\linespread{1.07}
 \renewcommand{\arraystretch}{1.12}
 \newcommand{\heading}[2]{\par\medskip\noindent{\large\bfseries\color{ink}#1\quad #2}\par\nobreak\smallskip\noindent\ignorespaces}
 \newcommand{\code}[1]{\texttt{\small #1}}
-\newcommand{\panel}[4]{%
-\begin{scope}[xshift=#1cm]
- \draw[ink!26,thin] (-#2,0)--(#2,0) (0,-1)--(0,1);
- \draw[ink!65] (-#2,-1) rectangle (#2,1);
- \foreach \i in {-1,1}{
-   \foreach \j in {-1,1}{
-     \fill[rust] (\i*#2,\j) circle (2.9pt);
-     \node[white,inner sep=0pt,font=\tiny\bfseries] at (\i*#2,\j) {$+$};
-   }
-   \fill[teal] (\i*#3,0) circle (2.3pt);
- }
- \fill[teal] (0,0) circle (2.3pt);
- \node[below=6pt] at (0,-1) {$a=#4$};
-\end{scope}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\dd}{\mathrm d}
 \begin{document}
 \thispagestyle{empty}
-\noindent{\small\sffamily\bfseries\color{teal} MATHEMATICAL NOTE}\par
+\noindent{\small\sffamily\bfseries\color{teal} MATHEMATICAL NOTE \quad / \quad SECOND EDITION}\par
 \vspace{3mm}
 \noindent{\fontsize{24}{26}\selectfont\bfseries\color{ink}
-Equilibria of four equal charges\\at the corners of a rectangle\par}
-\vspace{4mm}
+Four equal Riesz sources on a rectangle\par}
+\vspace{3mm}
 \noindent\textbf{Abstract.}
-Four equal positive charges at the vertices of a rectangle have five finite
-Coulomb equilibria when the aspect ratio is less than $\sqrt2$ and three
-otherwise. The two equilibria on the shorter axis meet the center at the
-threshold. To exclude equilibria off the axes, we compare the distances
-to the two nearest sides and bound the derivative of one column's field.
-The classification and a two-sided estimate for the merging pair are
-verified in Lean~4.
+For any positive inverse power $p$, four equal sources on a rectangle have
+five equilibria below aspect ratio $\sqrt{p+1}$ and three at and above it.
+Comparing the products of distances to opposite sides rules out every
+off-axis equilibrium. A one-variable logarithmic derivative gives the
+axial count, the Hessian signatures and the leading coefficient at the
+collision of two equilibria with the center. The proofs are verified in Lean~4.
 
-\heading{1}{The zero set}
-Let $a\ge1$ and $S_a=\{(\pm a,\pm1,0)\}$ with independent signs.
-The potential and field on $\mathbb R^3\setminus S_a$ are
+\heading{1}{The bifurcation}
+For $p>0$ and $a\ge1$, put $S_a=\{(\pm a,\pm1,0)\}$ with independent signs.
+We consider all critical points of
 \[
- V_a(p)=\sum_{v\in S_a}\frac{1}{\|p-v\|},\qquad
- E_a(p)=-\nabla V_a(p)=\sum_{v\in S_a}\frac{p-v}{\|p-v\|^3}.
+ V_p(X)=\sum_{v\in S_a}\|X-v\|^{-p},\qquad X\in\R^3\setminus S_a .
 \]
-For positive half-lengths $A,B$ write
+Write $h=p+1$, $k=1+p/2$ and $f(t,c)=t(t^2+c^2)^{-k}$.
+For $A,B>0$ and $B^2<hA^2$ let $s_p(A,B)$ be the unique solution of
 \begin{equation}
- P_{A,B}(q)=(A^2-q)^2(2A^2+2q+3B^2)-B^6 .
- \label{eq:P}
+ f(A-s,B)=f(A+s,B),\qquad 0<s<A. \label{eq:root}
 \end{equation}
-When $B^2<2A^2$, let $s(A,B)$ denote the unique $s\in(0,A)$ satisfying
-$P_{A,B}(s^2)=0$. Existence and uniqueness are proved below.
+
+\noindent\textbf{Theorem.}
+\textit{The complete critical set consists of the origin and
+$(\pm s_p(a,1),0,0)$ for all $a\ge1$, with exactly two additional points
+$(0,\pm s_p(1,a),0)$ when $a<\sqrt h$. Only the center can be degenerate,
+and only for $a=\sqrt h$. For each fixed $p>0$,}
+\begin{equation}
+ \lim_{a\uparrow\sqrt h}\frac{s_p(1,a)^2}{h-a^2}
+   = \frac{3(p+2)}{(p+1)(p+6)} . \label{eq:limit}
+\end{equation}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+  width=.485\linewidth,height=5.1cm,
+  xmin=1,xmax=2.26,ymin=0,ymax=4.5,
+  xtick={1,1.41421356,1.73205081,2.23606798},
+  xticklabels={$1$,$\sqrt2$,$\sqrt3$,$\sqrt5$},ytick={0,1,2,3,4},
+  xlabel={aspect ratio $a$},ylabel={power $p$},axis lines=left,
+  tick label style={font=\small},label style={font=\small},
+  clip=true]
+  \addplot[draw=none,fill=teal!10,domain=1:2.26,samples=80]
+       {x*x-1} \closedcycle;
+  \addplot[ink,very thick,domain=1:2.26,samples=80] {x*x-1};
+  \node[ink,font=\small\bfseries] at (axis cs:1.33,3.05) {five};
+  \node[teal,font=\small\bfseries] at (axis cs:1.965,1.08) {three};
+  \node[ink,font=\footnotesize,rotate=45] at (axis cs:1.73,2.65) {$p=a^2-1$};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[
+  width=.485\linewidth,height=5.1cm,
+  xmin=1,xmax=2.34,ymin=-1.05,ymax=1.05,
+  xtick={1,1.41421356,1.73205081,2.23606798},
+  xticklabels={$1$,$\sqrt2$,$\sqrt3$,$\sqrt5$},ytick={-1,0,1},
+  xlabel={aspect ratio $a$},ylabel={short-axis coordinate $y$},
+  axis lines=left,tick label style={font=\small},label style={font=\small},
+  clip=true]
+  \addplot[black!45,thick] coordinates {(1,0) (2.34,0)};
+  \foreach \power/\col/\crit in {4/ink/2.23606798,2/teal/1.73205081,1/rust/1.41421356}{
+    \edef\plotpair{\noexpand\addplot[\col,thick,domain=0.012:0.994,samples=100]
+      ({sqrt(4*x/(exp(ln((1+x)/(1-x))/(1+\power/2))-1)-(1-x)^2)}, {x});
+      \noexpand\addplot[\col,thick,domain=0.012:0.994,samples=100]
+      ({sqrt(4*x/(exp(ln((1+x)/(1-x))/(1+\power/2))-1)-(1-x)^2)}, {-x});
+      \noexpand\addplot[\col,only marks,mark=*,mark size=1.5pt] coordinates {(\crit,0)};}
+    \plotpair
+  }
+  \node[rust,font=\footnotesize] at (axis cs:1.205,0.29) {$p{=}1$};
+  \node[teal,font=\footnotesize] at (axis cs:1.516,0.24) {$p{=}2$};
+  \node[ink,font=\footnotesize] at (axis cs:1.95,0.29) {$p{=}4$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\noindent{\small\color{ink}\textbf{Figure 1.}
+Left, the count in the $(a,p)$ plane. The boundary $p=a^2-1>0$ belongs
+to the three-point region. Right, the center and the two short-axis
+branches for $p=1,2,4$. Dots mark their collisions. See Section~6 for the
+plotting equation.}
 
 \medskip
-\noindent\textbf{Theorem.}
-\textit{The zero set of $E_a$ consists of the origin and
-$(\pm s(a,1),0,0)$ for every $a\ge1$, together with the two points
-$(0,\pm s(1,a),0)$ precisely when $a<\sqrt2$.
-The only change in cardinality occurs at $a=\sqrt2$, where the count is
-already three.}
-\begin{center}
-\begin{tikzpicture}[scale=1.11]
-  \panel{0}{1.2}{1.04291}{6/5}
-  \foreach \j in {-1,1}{\fill[teal] (0,\j*0.58956) circle (2.3pt);}
-  \panel{4.35}{1.41421}{1.29985}{\sqrt2}
-  \panel{9.2}{1.75}{1.67390}{7/4}
-\end{tikzpicture}\par
-{\small\color{ink}Figure 1. The charges (red) and field zeros (teal) in the plane $z=0$.
-Coordinates are rounded for display.}
-\end{center}
-
-\noindent Bilogliadov obtained the square case in his study of regular polygons
-\cite[Example 3.3]{bil}. General results on counting and finiteness
-\cite{gns,efo,eps} give context for the question. Here the rectangular
-symmetry permits an exact count even at the transition.
-The proof uses no genericity hypothesis.
+\noindent\textbf{Coulomb case.}
+At $p=1$ the transition is at $\sqrt2$ and the limit is $9/14$.
+This recovers the count in the first edition and sharpens its two-sided
+estimate to an asymptotic equivalence.
 \newpage
-\heading{2}{Exclusion away from the symmetry axes}
-The vertical field component is $z\sum_{v\in S_a}\|p-v\|^{-3}$, so every
-zero lies in $z=0$. For $x\ge a$ the left column contributes a strictly
-positive horizontal component and the right column a nonnegative one.
-The same argument on each side gives $|x|<a$ and $|y|<1$.
-Reflections preserve the zero set. It remains to exclude $x,y>0$ in
-this open rectangle.
-
-Put $u=a-x$, $U=a+x$, $v=1-y$ and $W=1+y$. All four numbers are
-positive, with $u<U$ and $v<W$. Define
+\heading{2}{Excluding off-axis equilibria}
+The field $-\nabla V_p$ is $p\sum_v(X-v)\|X-v\|^{-p-2}$. Its third
+component has the sign of $z$. At $x\ge a$ the left column contributes
+a positive first component and the right column a nonnegative one.
+All critical points therefore satisfy $z=0$, $|x|<a$, $|y|<1$ by symmetry.
+Reflect an off-axis candidate to $x,y>0$ and put
 \[
- f(t,c)=\frac{t}{(t^2+c^2)^{3/2}}, \qquad
- g_{v,W}(t)=f(t,v)+f(t,W).
+ u=a-x,\quad U=a+x,\quad v=1-y,\quad W=1+y .
 \]
-The two planar components of $E_a$ are
-\[
- E_x=g_{v,W}(U)-g_{v,W}(u),\qquad
- E_y=g_{u,U}(W)-g_{u,U}(v).
-\]
+Thus $0<u<U$ and $0<v<W$. The first field component divided by $p$
+is $f(U,v)+f(U,W)-f(u,v)-f(u,W)$. We will show it is strictly negative if
+$m=uU\ge vW$. If $vW\ge uU$, exchanging the two coordinate roles gives
+a strictly negative second component. This also covers equality.
 
-\noindent\textbf{Column comparison.}
-\textit{If $0<v\le u<U$, then $g_{v,W}(U)<g_{v,W}(u)$ for every $W$.}
-
-\begin{proof}
-For $t\ge u$ we have
+For the comparison kernel $g(t,c)=t/(t^2+c^2)$ write
+$D_c=(u^2+c^2)(U^2+c^2)$ and $T=(u+U)^2$.
 \[
- \partial_t f(t,c)=\frac{c^2-2t^2}{(t^2+c^2)^2\sqrt{t^2+c^2}}.
+ \Delta_c=g(u,c)-g(U,c)=(U-u)\frac{m-c^2}{D_c}.
 \]
-At $c=v$ the numerator is at most $-t^2$ and the denominator at
-most $8t^5$, so $\partial_t f(t,v)\le-1/(8t^3)$.
-For any $c$ the identity
+Since $m\ge vW>v^2$, we have $\Delta_v>0$.
+If $W^2\le m$, then $\Delta_W\ge0$. Otherwise use
 \[
- (t^2+c^2)^2-12t^2(c^2-2t^2)=(c^2-5t^2)^2
+ D_v\le(u^2+m)(U^2+m)=mT,\qquad D_W-W^2T=(m-W^2)^2
 \]
-gives $\partial_t f(t,c)\le 1/(12t^2\sqrt{t^2+c^2})\le1/(12t^3)$.
-Thus $g'_{v,W}(t)\le-1/(24t^3)<0$ throughout the interval.
-\end{proof}
-
-If $v\le u$, the comparison gives $E_x<0$. If $u\le v$, exchange
-the coordinate roles to obtain $E_y<0$. This covers the tie as well.
-
-\heading{3}{One scalar equation for either axis}
-Take $A$ along the chosen axis and $B$ transverse to it.
-At a coordinate $0<s<A$, set $l=A-s$ and $r=A+s$. The transverse
-component cancels, leaving $f(l,B)=f(r,B)$. Both sides are strictly
-positive, so squaring and clearing denominators is reversible. We get
-\begin{align*}
- 0&=l^2(r^2+B^2)^3-r^2(l^2+B^2)^3\\
-  &=(r^2-l^2)\big[l^2r^2(r^2+l^2+3B^2)-B^6\big]
-   =4As\,P_{A,B}(s^2).
-\end{align*}
-On $0<q<A^2$ the derivative
-$P'_{A,B}(q)=-2(A^2-q)(A^2+3q+3B^2)$ is negative. Moreover,
+on the positive and negative terms respectively to obtain
 \[
- P_{A,B}(0)=(2A^2-B^2)(A^2+B^2)^2,\qquad P_{A,B}(A^2)=-B^6 .
+ \frac{\Delta_v+\Delta_W}{U-u}\ge
+ \frac{1}{T}\left(\frac{m-v^2}{m}+\frac{m-W^2}{W^2}\right)
+ =\frac{m^2-v^2W^2}{mW^2T}\ge0 .
 \]
-Continuity and strict decrease give exactly one positive solution in
-$(0,A)$ if $B^2<2A^2$, and none otherwise. The center always gives
-zero by symmetry. Applying the criterion to $(A,B)=(a,1)$ and $(1,a)$,
-then reflecting the positive roots, proves the theorem. \hfill$\square$
-\newpage
-\heading{4}{The merging pair}
-For $1\le a<\sqrt2$, set $t=s(1,a)$ and $q=t^2$. The following
-estimate quantifies how the two short-axis zeros meet the center. We have
+For $c=v,W$, strict decrease of the extra power gives
+\[
+ f(u,c)-f(U,c)>(U^2+c^2)^{-p/2}\Delta_c .
+\]
+The larger weight multiplies the positive term $\Delta_v$.
+The two weighted terms thus have nonnegative sum, proving the strict field
+inequality. This argument applies even for arbitrarily small $p>0$.
+
+\heading{3}{Existence, uniqueness and the sign at the root}
+Choose either axis. Let $A$ be its half-length and $B$ the transverse
+half-length. For $0\le s<A$ write $l=A-s$, $r=A+s$ and
+$L(s)=\log f(l,B)-\log f(r,B)$. The axial potential derivative
+$2p(f(l,B)-f(r,B))$ has the sign of $L(s)$. With $q=s^2$ and $m=A^2-q$,
+direct differentiation gives
 \begin{equation}
- \frac{2}{7}(2-a^2)\ \le\ t^2\ \le\ \frac{9}{5}(2-a^2).
- \label{eq:collapse}
+ L'(s)=\frac{2A N(q)}{D(q)},\quad
+ \begin{aligned}
+ N(q)&=hm^2+(p+4)B^2m-4A^2B^2-B^4,\\
+ D(q)&=m\big((m-B^2)^2+4A^2B^2\big)>0 .
+ \end{aligned}\label{eq:slope}
 \end{equation}
-Indeed, subtract $P_{1,a}(q)=0$ from $P_{1,a}(0)$ to get
+Indeed, the unsimplified derivative is
+$-1/l-1/r+(p+2)(g(l,B)+g(r,B))$.
+Since $m>0$, $N$ decreases strictly in $q$, with
+$N(0)=(A^2+B^2)(hA^2-B^2)$.
+Since $L(0)=0$, any positive root forces a zero of $L'$ strictly between
+it and the center. Thus $N(0)>0$ and the slope at the root is strictly
+negative. Two positive roots would force two distinct zeros of $L'$ by
+Rolle's theorem, which is impossible. Conversely, if $N(0)>0$ then
+$L'(0)>0$, so $f(l,B)-f(r,B)$ is positive for sufficiently small positive
+$s$. This continuous difference is negative at $s=A$, giving a root.
+For $N(0)=0$ the slope is strictly negative for every $0<s<A$.
+
+The transverse components cancel on the axis. Applying this criterion to
+$(A,B)=(a,1)$ and $(1,a)$ and reflecting the roots proves the count.
+
+\newpage
+\heading{4}{Hessian and type}
+For a displacement $d=X-v$ with $Q=\|d\|^2$, differentiating twice in
+direction $w$ gives the single-source quadratic form
 \[
- (2-a^2)(1+a^2)^2=qD,\qquad
- D=2+3a^2+(1-q)(3a^2+2q).
+ pQ^{-k}\left((p+2)\frac{(d\cdot w)^2}{Q}-\|w\|^2\right).
 \]
-Here $D\ge5$ since $q<1$, while
-$14-D=6(2-a^2)+q(3a^2-2+2q)\ge0$.
-Using $4\le(1+a^2)^2\le9$ gives \eqref{eq:collapse}.
-In particular the distance to the center goes to zero on the scale
-$\sqrt{2-a^2}$. At equality $P_{1,a}(0)=0$ contributes no additional
-point, since the center has already been counted.
-
-\heading{5}{Formal verification}
-The accompanying Lean development uses real coordinates and the three
-ordinary partial derivatives of the potential. The predicate
-\code{Regular} requires all four squared distances to be positive.
-This explicit condition excludes the sources even under Lean's total
-operations for division and differentiation. The proof differentiates
-the four summands on this domain before using the equations in the plane.
-
+At a point on either axis, reflection cancels the mixed terms. The
+vertical entry is strictly negative and the planar trace is
+$p^2\sum_v\|X-v\|^{-p-2}>0$.
+At a positive root the axial second derivative equals
+$2p f(r,B)L'(s)<0$, so the transverse planar entry is positive.
+Reflection gives the same signatures for negative roots.
+At the origin the Hessian is
+\[
+ 4p(a^2+1)^{-k-1}\operatorname{diag}(ha^2-1,\ h-a^2,\ -(a^2+1)).
+\]
+The following table gives the signs in the fixed coordinate order
+$(x,y,z)$. The Morse index counts negative eigenvalues at a nondegenerate
+critical point.
 \begin{center}
 \small
-\begin{tabularx}{\linewidth}{@{}lXl@{}}
+\begin{tabular}{@{}lcc@{}}
 \toprule
-File & Mathematical content & Declarations in \code{Rectangle}\\
+Location and range & Hessian signs & Morse index\\
 \midrule
-\code{Potential.lean} & Reduction from the Coulomb potential & \code{ZeroField}, \code{planar}\\
-\code{Kernel.lean} & Derivative bounds and column comparison & \code{near\_bound}, \code{far\_bound}, \code{column}\\
-\code{Geometry.lean} & Exclusion and classification for $A,B>0$ & \code{on\_axis}, \code{classify}\\
-\code{Axis.lean} & Equation \eqref{eq:P}, existence and uniqueness & \code{axis\_test}, \code{root\_iff}, \code{Root.unique}\\
-\code{Rectangle.lean} & Estimate \eqref{eq:collapse}, zero sets and cardinalities & \code{collapse}, \code{bifurcation}, \code{count}\\
+Center, $1\le a<\sqrt h$ & $(+,+,-)$ & 1\\
+Center, $a=\sqrt h$ & $(+,0,-)$ & degenerate\\
+Center, $a>\sqrt h$ & $(+,-,-)$ & 2\\
+Noncentral $x$-axis pair, all $a\ge1$ & $(-,+,-)$ & 2\\
+Noncentral $y$-axis pair, $1\le a<\sqrt h$ & $(+,-,-)$ & 2\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent Thus all critical points are saddles in space. At equality the
+kernel at the center is precisely the $y$-axis. The sign of $L$ from
+Section~3 gives $V_p(0,y,0)<V_p(0,0,0)$ for $0<|y|<1$ there.
+
+\heading{5}{Rate of collision}
+Take $(A,B)=(1,a)$ and write $b=a^2$, $s=s_p(1,a)$. At $b=h$,
+$L(\varepsilon)<0$ for every fixed $0<\varepsilon<1$. By continuity the
+same holds just below $h$, whereas the slope at zero is positive.
+Uniqueness forces $s<\varepsilon$ there, hence $s\to0$.
+
+Put $d=1+b$ and $n=-2h-(p+4)b$. In \eqref{eq:slope},
+$N(q)=d(h-b)+q(n+hq)$ and $D(q)=d^2+qJ(q)$, where
+$J(q)=-d^2+(1-q)(q+2b-2)$. Thus
+\[
+ L'(w)=C+w^2 H_b(w^2),\quad C=\frac{2(h-b)}d,\quad
+ H_b(q)=\frac{2\big((n+hq)d-(h-b)J(q)\big)}{dD(q)} .
+\]
+This rational function is continuous at $(b,q)=(h,0)$, where
+$H_h(0)=-2h(p+6)/(p+2)^2$.
+The function $L(w)-Cw(1-w^2/s^2)$ vanishes at $0$ and $s$. Rolle's
+theorem gives $0<\xi<s$ with $s^2 H_b(\xi^2)=-3C$.
+Consequently
+\[
+  \frac{s^2}{h-b}=\frac{-6}{(1+b)H_b(\xi^2)}
+     \longrightarrow \frac{3(p+2)}{h(p+6)} .
+\]
+This proves \eqref{eq:limit} without interchanging limits of derivatives.
+\hfill$\square$
+\newpage
+\heading{6}{Reproducing the phase diagram}
+The left panel of Figure~1 is given by the inequality $p>a^2-1$ for five
+points, with $a\ge1$ and $p>0$. The horizontal edge $p=0$ is excluded.
+For the right panel choose $0<s<1$ and set
+\[
+ \rho=\exp\left(\frac1k\log\frac{1+s}{1-s}\right)>1 .
+\]
+For $(A,B)=(1,a)$, equation \eqref{eq:root} is equivalent to
+$((1+s)^2+a^2)/((1-s)^2+a^2)=\rho$, hence to
+\begin{equation}
+ a^2=\frac{4s}{\rho-1}-(1-s)^2 . \label{eq:plot}
+\end{equation}
+The source plots $(a,\pm s)$ using the positive square root and clips
+the plot to $a\ge1$. It adds the center separately. The plotted samples
+illustrate the classification. All existence and uniqueness statements
+follow from Sections~2 and~3.
+
+\heading{7}{Scope and prior work}
+Bilogliadov studies regular polygons with exponent $2\beta$.
+His Theorem 3.1 concerns localization and existence, Example 3.3 treats
+the Coulomb square, and Theorems 5.2 and 5.3 give counts at and near
+$\beta=1$ \cite{bil}. For broader counting questions see
+\cite{gns,efo}. The uniqueness theorem of Moran and Cordella
+\cite[Theorem 1.1]{mc} assumes affine independence, which fails for
+four coplanar vertices. The product comparison here addresses arbitrary
+rectangles and all $p>0$ within a single argument. We assume four equal
+strengths throughout.
+
+\heading{8}{Formal verification}
+The Lean 4 development uses the three derivatives along coordinate
+lines, excluding the four sources by positivity of the squared distances.
+It represents the Hessian by the second derivative along every line.
+The table lists declarations in the \code{Riesz} namespace.
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Mathematical statement & Lean declarations\\
+\midrule
+Domain and field equations & \code{ZeroField}, \code{planar}\\
+Product comparison and exclusion & \code{column}, \code{on\_axis}\\
+Axial criterion and uniqueness & \code{root\_iff}, \code{Root.unique}\\
+Zero sets and cardinalities & \code{classify}, \code{bifurcation}, \code{count}\\
+Signatures and null direction & \code{hess\_center}, \code{hess\_off\_center}, \code{critical\_descent}\\
+Collision and plotting formula & \code{merging}, \code{asymptotic}, \code{plot\_iff}\\
+Coulomb specialization & \code{coulomb\_limit}, \code{coulomb\_regression}\\
 \bottomrule
 \end{tabularx}
 \end{center}
-\noindent The main theorem quantifies over all real $a\ge1$ and identifies
-the full set of triples in each case. The audit in \code{Audit.lean}
-reports only \code{propext}, \code{Classical.choice} and \code{Quot.sound}
-for the main results. The project pins Lean and mathlib to version 4.19.0.
-
+\noindent The last declaration identifies the new zero set at $p=1$ with
+the original one. The project pins Lean and mathlib to v4.19.0. The audit reports only
+\code{propext}, \code{Classical.choice} and \code{Quot.sound}.
 \begingroup\small
 \renewcommand{\refname}{\large\color{ink}References}
 \begin{thebibliography}{9}
+\setlength{\itemsep}{1pt}
 \bibitem{bil} M. Bilogliadov.
-Equilibria of the field generated by point charges.
-arXiv:1404.7198 (2014).
+Equilibria of the field generated by point charges. arXiv:1404.7198 (2014).
 \bibitem{gns} A. Gabrielov, D. Novikov and B. Shapiro.
-Mystery of point charges.
-\emph{Proc. London Math. Soc.} (3) \textbf{95} (2007), 443--472.
+Mystery of point charges. \emph{Proc. London Math. Soc.} (3) \textbf{95} (2007), 443--472.
 \bibitem{efo} H. Edelsbrunner, C. Fillmore and G. Oliveira.
-Counting equilibria of the electrostatic potential.
-\emph{Proc. London Math. Soc.} (3) \textbf{132} (2026), e70163.
-arXiv:2501.05315.
-\bibitem{eps} A. Enciso and D. Peralta-Salas.
-The finiteness conjecture for equilibria of electric fields generated by
-point charges of one sign. arXiv:2609.03965 (2026).
+Counting equilibria of the electrostatic potential. arXiv:2501.05315 (2025).
+\bibitem{mc} S. Moran and F. Cordella.
+A sharp four-equilibrium bound for three positive Riesz charges and uniqueness
+of the minimum on a simplex. arXiv:2612.22234 (2026).
 \end{thebibliography}
 \endgroup
 \end{document}
